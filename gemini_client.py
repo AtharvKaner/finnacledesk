@@ -49,4 +49,48 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1 & 2: Inner function with retry decorator
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_call():
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        return response
+    
+    # Step 3: Measure total duration
+    start_time = time.time()
+    
+    try:
+        response = _make_call()
+        duration = time.time() - start_time
+        
+        # Step 4: Extract response data
+        reply = response.text if response.text else ""
+        input_tokens = response.usage_metadata.prompt_token_count
+        output_tokens = response.usage_metadata.candidates_token_count
+        total_tokens = response.usage_metadata.total_token_count
+        
+        # Step 5: Return the result dict
+        return {
+            "reply": reply,
+            "usage_metadata": {
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "total_tokens": total_tokens
+            },
+            "duration": duration
+        }
+    
+    except Exception as e:
+        # Step 6: Handle exhausted retries
+        duration = time.time() - start_time
+        
+        # Extract the actual error message from tenacity's RetryError if present
+        error_message = str(e)
+        if hasattr(e, 'last_attempt') and e.last_attempt.exception():
+            error_message = str(e.last_attempt.exception())
+        
+        raise GeminiAPIError(f"Gemini call failed after 3 attempts: {error_message}")
