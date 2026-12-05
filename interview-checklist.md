@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. We can know that the AI's answer is right based on the confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
 3.
-4.
+4. If the model API fails it will try exponential timeout three times and then return that it couldn't connect to API
 5.
-6.
-7.
+6. the one data structure we relied on is Vector search with cosine similarity and exponential backoff retry strategy
+7.The total cost depends on the number of input tokens and the output tokens ,output tokens generally cost more than input tokens, total tokens used for one answer is 768 and time taken is 13.2 seconds
 8.
