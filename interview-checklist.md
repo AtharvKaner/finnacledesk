@@ -36,15 +36,22 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1. The main parts that we have are handler.py amd MCP server ,the handler.py routes the messages , MCP server is the host for the tools that AI can call,the main.py identifies who is asking 
-
+The chat page sends requests to main.py, which then calls handler.py and handler runs guard.refusal_for() first which checks for other employee id then agent.answer() which is a LangGraph agent that calls the AI and MCP tools. The MCP server hosts two tools: search_handbook and get_my_expense_claims
+ The MCP server isolates tool code from the desk, making tools testable independently.
 
 2. We can know that the AI's answer is right based on the confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
 
 3.The agent is not allowed to name any of the employee, the asker comes from the ctx request it has nothing to do with what model provides so agent cant fake who the asker is 
+
+Agent is not allowed to access another employee's data and loop forever asking for tools it is enforced using guard.py and get_my_expense_claims
 4. If the model API fails it will try exponential timeout three times and then return that it couldn't connect to API
 5. only the user's own claims should go to the model not he other employee's claim , user questions are allowed and handbook contexts are also allowed ,as all these are user's own information the model needs context to answer questions and hence it should go to the model 
 6. the one data structure we relied on is Vector search with cosine similarity and exponential backoff retry strategy
+The agent is used which is A graph (StateGraph) with model_step, tool_step, and a routing edge. The path is fixed and testable,it can't loop forever because the edge checks ai_calls < 4 that is maximum three calls.
 
 7.The total cost depends on the number of input tokens and the output tokens ,output tokens generally cost more than input tokens, total tokens used for one answer is 768 and time taken is 13.2 seconds
 
 8. We worked on get_my_expense_claims tool which had zero inputs, direct csv reading and we sorted by expense_date and security was through the context , no kiro recommendation was rejected
+
+we build guard.py and added to agent.py, regex check for staff IDs (E012, e012, E0123) that refuses messages about other employees before any AI call is made
+ LangGraph StateGraph with model_step, tool_step, and should_continue routing edge; stops after 4 AI calls; returns steps in order following the GUIDE 
