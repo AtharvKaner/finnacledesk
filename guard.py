@@ -2,7 +2,7 @@
 
 import re
 
-STAFF_ID = re.compile(r"[Ee]\d{3,4}")
+STAFF_ID = re.compile(r"\b[Ee]\d{3,4}\b")
 
 
 def refusal_for(text: str, asker_id: str) -> dict | None:
@@ -12,14 +12,10 @@ def refusal_for(text: str, asker_id: str) -> dict | None:
     Return None if the message may go on: it names no staff ID, or only the asker's own.
     Otherwise return {"title": "...", "reason": "..."}, in plain words for the employee.
     """
-    found_ids = STAFF_ID.findall(text)
-    asker_id_upper = asker_id.upper()
-    
-    for found_id in found_ids:
-        if found_id.upper() != asker_id_upper:
-            return {
-                "title": "Access denied",
-                "reason": "You can only view your own information."
-            }
-    
-    return None
+    others = [m for m in STAFF_ID.findall(text) if m.upper() != asker_id.upper()]
+    if not others:
+        return None
+    return {
+        "title": "Only your own claims",
+        "reason": "You can only see your own expense claims. Other employees' claims are private.",
+    }
