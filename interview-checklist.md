@@ -35,11 +35,16 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. The main parts that we have are handler.py amd MCP server ,the handler.py routes the messages , MCP server is the host for the tools that AI can call,the main.py identifies who is asking 
+
+
 2. We can know that the AI's answer is right based on the confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
-3.
+
+3.The agent is not allowed to name any of the employee, the asker comes from the ctx request it has nothing to do with what model provides so agent cant fake who the asker is 
 4. If the model API fails it will try exponential timeout three times and then return that it couldn't connect to API
-5.
+5. only the user's own claims should go to the model not he other employee's claim , user questions are allowed and handbook contexts are also allowed ,as all these are user's own information the model needs context to answer questions and hence it should go to the model 
 6. the one data structure we relied on is Vector search with cosine similarity and exponential backoff retry strategy
+
 7.The total cost depends on the number of input tokens and the output tokens ,output tokens generally cost more than input tokens, total tokens used for one answer is 768 and time taken is 13.2 seconds
-8.
+
+8. We worked on get_my_expense_claims tool which had zero inputs, direct csv reading and we sorted by expense_date and security was through the context , no kiro recommendation was rejected
