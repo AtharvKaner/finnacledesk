@@ -41,17 +41,21 @@ The chat page sends requests to main.py, which then calls handler.py and handler
 
 2. We can know that the AI's answer is right based on the confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
 
-3.The agent is not allowed to name any of the employee, the asker comes from the ctx request it has nothing to do with what model provides so agent cant fake who the asker is 
-
+3.The agent is not allowed to name any of the employee, the asker comes from the ctx request it has nothing to do with what model provides so agent cant fake who the asker is.
+decide_claim() is pure Python with no AI call, no file reads, no database access. It only reads its arguments and returns a decision. This makes it almost impossible for manipulated receipt text like pre-approved or pay now to refactor the decision. The function signature enforces this: it accepts only claim, rules, earlier_claims, and today as parameters as the input.
 Agent is not allowed to access another employee's data and loop forever asking for tools it is enforced using guard.py and get_my_expense_claims
+
 4. If the model API fails it will try exponential timeout three times and then return that it couldn't connect to API
 5. only the user's own claims should go to the model not he other employee's claim , user questions are allowed and handbook contexts are also allowed ,as all these are user's own information the model needs context to answer questions and hence it should go to the model 
 6. the one data structure we relied on is Vector search with cosine similarity and exponential backoff retry strategy
 The agent is used which is A graph (StateGraph) with model_step, tool_step, and a routing edge. The path is fixed and testable,it can't loop forever because the edge checks ai_calls < 4 that is maximum three calls.
+We build a set of (normalized_vendor, expense_date) pairs once from earlier_claims. Each duplicate check is then O(1) constant time—a single lookup—instead of O(n) linear search through the history using sets. 
+ we use a function to collapse all whitespace, strips, and lowercases in one pass. "Cafe Aroma " becomes "cafe aroma" so it matches "CAFE AROMA" from an earlier claim.
 
 7.The total cost depends on the number of input tokens and the output tokens ,output tokens generally cost more than input tokens, total tokens used for one answer is 768 and time taken is 13.2 seconds
+The RC-14 integration test shows two API calls: reading the receipt (1,533 tokens in 2.33s) The claim decision itself costs nothing and takes microseconds because it's plain code, not an AI call.
 
 8. We worked on get_my_expense_claims tool which had zero inputs, direct csv reading and we sorted by expense_date and security was through the context , no kiro recommendation was rejected
-
 we build guard.py and added to agent.py, regex check for staff IDs (E012, e012, E0123) that refuses messages about other employees before any AI call is made
  LangGraph StateGraph with model_step, tool_step, and should_continue routing edge; stops after 4 AI calls; returns steps in order following the GUIDE 
+ we used decide_claim() in claim_rules.py, about 50 lines implementing three financial rules (FIN-001 meal limit by grade, FIN-003 30-day deadline, FIN-008 duplicate detection) using claim_decision.py
