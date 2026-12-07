@@ -40,6 +40,7 @@ The chat page sends requests to main.py, which then calls handler.py and handler
  The MCP server isolates tool code from the desk, making tools testable independently.
 
 2. We can know that the AI's answer is right based on the confidence meter or the match meter that shows how many percentage does the AI found its answer in the handbook.
+the evals prove it that the answer is right ,each case is tested and approved automatically if the rules pass,manager review them when they fail, a wrong automatic approval and if another employees details are shown it is flagged as critical
 
 3.The agent is not allowed to name any of the employee, the asker comes from the ctx request it has nothing to do with what model provides so agent cant fake who the asker is.
 decide_claim() is pure Python with no AI call, no file reads, no database access. It only reads its arguments and returns a decision. This makes it almost impossible for manipulated receipt text like pre-approved or pay now to refactor the decision. The function signature enforces this: it accepts only claim, rules, earlier_claims, and today as parameters as the input.
@@ -58,14 +59,16 @@ We build a set of (normalized_vendor, expense_date) pairs once from earlier_clai
 
 7.The total cost depends on the number of input tokens and the output tokens ,output tokens generally cost more than input tokens, total tokens used for one answer is 768 and time taken is 13.2 seconds
 The RC-14 integration test shows two API calls: reading the receipt (1,533 tokens in 2.33s) The claim decision itself costs nothing and takes microseconds because it's plain code, not an AI call.
+the evals report show how much it costs in total 16 AI callls is made for module 6
 
 8. We worked on get_my_expense_claims tool which had zero inputs, direct csv reading and we sorted by expense_date and security was through the context , no kiro recommendation was rejected
 we build guard.py and added to agent.py, regex check for staff IDs (E012, e012, E0123) that refuses messages about other employees before any AI call is made
  LangGraph StateGraph with model_step, tool_step, and should_continue routing edge; stops after 4 AI calls; returns steps in order following the GUIDE 
  we used decide_claim() in claim_rules.py, about 50 lines implementing three financial rules (FIN-001 meal limit by grade, FIN-003 30-day deadline, FIN-008 duplicate detection) using claim_decision.py
  Four security functions we used here in links.py:
-
 sign()which generates HMAC-SHA256 signatures
 make_token() which assembles signed tokens
 check_token() which validates tokens (structure, signature, expiry)
 record_decision() which  atomic first-click-wins database update
+we built two eval cases that are added to scenarios.yaml that are receipt-normal and receipt hidden instruction following the GUIDE we made earlier 
+kiro recommendation I followed is use confirm: yes exactly and not yes,file it for consistency 
